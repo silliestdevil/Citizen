@@ -23,36 +23,44 @@ const params = {
 window.onload = () => {
   document.getElementById('toggleCamBtn')
     .addEventListener('click', toggleCameraView);
-
-  // 🔁 Automatically switch every 60 seconds
-  setInterval(toggleCameraView, 60000);
 };
 
 
 /* ===================== SCENE ===================== */
 function toggleCameraView() {
+
+  if (!cameraRig || !followedAgent) return;
+
   if (isAgentView) {
-    // Switch to free/original camera
-    if (cameraRig) cameraRig.remove(camera);  // detach camera from agent
+
+    // Switch back to free camera
+    cameraRig.remove(camera);
+    scene.add(camera);
+
     camera.position.copy(freeCameraPosition);
     camera.rotation.copy(freeCameraRotation);
+
     controls.enabled = true;
     isAgentView = false;
+
   } else {
+
     // Switch to agent view
-    if (followedAgent && cameraRig) {
-      camera.position.set(0, 2, -6);
-      camera.rotation.set(0, 0, 0);
-      cameraRig.add(camera);   // attach camera to agentRig
-      controls.enabled = false;
-      isAgentView = true;
-    }
+    scene.remove(camera);
+
+    camera.position.set(0, 2, -6);
+    camera.rotation.set(0, 0, 0);
+
+    cameraRig.add(camera);
+
+    controls.enabled = false;
+    isAgentView = true;
   }
 }
 
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xeefafa);
+scene.background = new THREE.Color(0xeff1f2);
 
 const camera = new THREE.PerspectiveCamera(
   75,
@@ -62,7 +70,7 @@ const camera = new THREE.PerspectiveCamera(
 );
 camera.position.set(0, 6, 20);
 
-let isAgentView = true; // true = following agent, false = free camera
+let isAgentView = false; // true = following agent, false = free camera
 const freeCameraPosition = camera.position.clone();
 const freeCameraRotation = camera.rotation.clone();
 
@@ -73,9 +81,9 @@ document.body.appendChild(renderer.domElement);
 
 /* ===================== LIGHTS ===================== */
 
-scene.add(new THREE.AmbientLight(0xb7c2c2, 0.8));
+scene.add(new THREE.AmbientLight(0xb7c2c2, 0.6));
 
-const dirLight = new THREE.DirectionalLight(0xeefafa, 1);
+const dirLight = new THREE.DirectionalLight(0xeefafa, 1.5);
 dirLight.position.set(10, 10, 10);
 dirLight.castShadow = true;
 scene.add(dirLight);
@@ -232,10 +240,7 @@ function attachCamera(agent) {
   cameraRig.position.set(0, 4, 0);
   agent.mesh.add(cameraRig);
 
-  camera.position.set(0, 2, -6);
-  cameraRig.add(camera);
-
-  controls.enabled = false;
+  // Don't attach the camera yet
 }
 
 /* ===================== LOAD MODEL ===================== */
@@ -285,8 +290,3 @@ function animate() {
 
 animate();
 
-
-//some of the model still walking through one another 
-//edit the animation and add different speeds 
-//smooth model and add material
-//world aesthetics 
